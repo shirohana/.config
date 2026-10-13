@@ -1,2 +1,1 @@
-alias  g='lazygit'
-alias lg='lazygit'
+alias g='lazygit'
