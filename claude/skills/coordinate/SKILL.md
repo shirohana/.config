@@ -111,7 +111,8 @@ A brief that produced clean reports and unasked-for handoff notes had this shape
    changes have landed, renamed helpers, patterns already flagged by review.
 3. **File ownership**: which files this agent owns, who else is editing what, right now.
 4. **The gate**: the exact commands that must pass before the agent reports.
-5. **Boundaries**: do not commit, do not run the dev server, do not tick hand checks,
+5. **Boundaries**: do not commit, never `git stash`, `checkout --`, `restore` or `reset` (modified files
+   you did not edit are someone else's and stay as they are), do not run the dev server, do not tick hand checks,
    never `run_in_background` (foreground with a long timeout).
 6. **Finish rules**: delete what your change makes dead; a line that would look redundant
    gets its why; a FIXME names the right shape in at most 3 lines.
