@@ -76,6 +76,8 @@
 
 **SEARCH FROM THE REPO, NEVER FROM `/` OR `~`** – Every brief says it, and the lead obeys it too: `find`, `grep -r`, `ls -R` and globs start at the repo or a listed path. A package's files are under `node_modules/.pnpm`; a file outside the repo is named by its path, never searched for. Reason: "read only inside the repo" forbids reading elsewhere but not a walk rooted outside it; one such walk crossed iCloud, network volumes and app containers and raised three prompts nobody was there to answer.
 
+**A SUBAGENT NEVER TOUCHES CHANGES IT DID NOT MAKE** – Every brief says: no `git stash`, `checkout --`, `restore` or `reset`, ever; modified files you did not edit stay as they are. Reason: an agent wanting a clean baseline stashes the whole tree, and a daemon or a person writing one of those files in that minute loses the write; two agents did it in one night (2026-11-04), and the same thing happened in another project before. A baseline needs no stash: run the gate on the tree as it is, or in a worktree.
+
 **SONNET BUILDS, OPUS JUDGES, FABLE WRITES** – Subagent model by the work, not the parent: a unit with a written spec and a gate (tests, typecheck, the run) → `sonnet`, as many in parallel as the split allows, retried on `opus` when the gate fails; code that needs judgment (review, refactor, debugging, anything without a gate) → `opus`; prose (novels, docs meant to be read) → Fable. Reason: Sonnet is effectively free on the plan, Opus costs 2.5× and Fable 5× per token (Opus 5.5 lists at 2× since 2026-09-23 and claims fewer tokens per task — Anthropic's numbers, untested; keep 2.5× until community runs confirm); the gate is what makes the cheap tier safe, and the lead owns the split.
 
 # Tools
