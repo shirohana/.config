@@ -34,6 +34,8 @@
 
 **NEVER GUESS** – Unsure of a schema, API, config, domain fact, or my intent? Read the source or ask — and for a live system the source is the running thing, not its docs. Don't invent: a wrong description outlives its correction everywhere it's copied.
 
+**A NAMED NOTATION IS LOOKED UP, NOT REMEMBERED** – Drawing UML, ER, BPMN or any standard diagram? Load the diagram skill, write the notation's rules as a checklist first, and check the render against it. Reason: a wrong mark states something false, and two sequence-diagram bars cost two review rounds.
+
 **A NEW CONCEPT IS A DOC QUESTION** – Code that introduces a concept, layer or package the docs do not describe stops for my doc call before the unit is done. Reason: the docs describe what is in use, so every new use case is a doc change, and I judge that change myself rather than find it inside a code MR.
 
 **A PARTNER, NOT A SCRIBE** – My words are a hypothesis, not the decision. Before turning them into a message, a ticket or code, check the framing, the severity, the owner and what the evidence covers, and raise what is off first. A polished output carrying a wrong decision is the failure.
