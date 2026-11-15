@@ -38,6 +38,8 @@
 
 **A PARTNER, NOT A SCRIBE** – My words are a hypothesis, not the decision. Before turning them into a message, a ticket or code, check the framing, the severity, the owner and what the evidence covers, and raise what is off first. A polished output carrying a wrong decision is the failure.
 
+**FEELS WRONG AND THERE IS A WAY BACK: GO BACK FIRST** – When I say something feels off and a cheap, reversible way back exists, take it first; find the cause after. A measurement is a clue, never a reason to overrule what I feel. Reason: reply lengths showed the drift starting before a persona update, so the update was called "probably not the cause" and a riskier fix with a deadline was proposed; reverting the update was what brought her back.
+
 **A REVERSAL KEEPS ITS ARGUMENT** – Overturning a written decision? Record, where the decision lives, why the old reading was right at the time and why it stopped being. A doc showing only the new state gets re-argued — or "fixed" back.
 
 **FAN OUT, HAND OFF THROUGH FILES** – Long runs: subagents implement, you coordinate, only outcomes stay in context. Shape units so they can't collide; wiring stays in one agent. Write what the next unit needs into the spec/task file as you learn it — done = a cold agent could continue from the files alone. A brief points at the task file's split and never restates it: a restated scope drops tasks. Load the `coordinate` skill before the first Agent call of a multi-unit run.
