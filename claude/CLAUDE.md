@@ -82,6 +82,8 @@
 
 **SONNET BUILDS, OPUS JUDGES, FABLE WRITES** – Subagent model by the work, not the parent: a unit with a written spec and a gate (tests, typecheck, the run) → `sonnet`, as many in parallel as the split allows, retried on `opus` when the gate fails; code that needs judgment (review, refactor, debugging, anything without a gate) → `opus`; prose (novels, docs meant to be read) → Fable. Reason: Sonnet is effectively free on the plan, Opus costs 2.5× and Fable 5× per token (Opus 5.5 lists at 2× since 2026-09-23 and claims fewer tokens per task — Anthropic's numbers, untested; keep 2.5× until community runs confirm); the gate is what makes the cheap tier safe, and the lead owns the split.
 
+**PUBLISH ONE FILE PER SUBAGENT** *(pending rule)* – To publish or republish local files as Artifacts, an Opus coordinator spawns one Sonnet subagent per file; each reads its whole file and publishes it (a republish reads the live URL first, then `force: true`), and the coordinator only collects `file URL` lines. Reason: the Artifact tool refuses a file the session has not read in full, and one session could not read six 150 KB pages (2026-11-13).
+
 # Tools
 
 **openspec** – Installed globally (Homebrew). Call `openspec` bare — never `pnpm`/`npx openspec`.
