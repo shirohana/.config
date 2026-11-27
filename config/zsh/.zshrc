@@ -7,6 +7,19 @@ export EDITOR='nvim'
 export LESS="-R"
 export GPG_TTY=$TTY
 
+# Must run before init.zsh starts p10k's gitstatusd, which inherits this limit.
+# The daemon keeps the packfiles of every repo visited in the shell open; macOS
+# starts shells at 256 files, and past that it answers "not a repo" and the git
+# segment goes blank. 10240 is about twice the peak measured (5649) walking 83
+# worktrees of a 164-pack repo. Raise-only, clamped to the hard limit.
+() {
+  local want=10240 soft=$(ulimit -Sn) hard=$(ulimit -Hn)
+  [[ $soft == <-> ]] || return 0
+  [[ $hard == <-> ]] && (( hard < want )) && want=$hard
+  (( soft < want )) && ulimit -Sn $want 2>/dev/null
+  return 0
+}
+
 # Required GitHub CLI installed:
 # 1. brew install gh
 # 2. gh auth login
