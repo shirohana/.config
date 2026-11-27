@@ -76,7 +76,7 @@
 
 # Saves
 
-**~/.claude/saves/** – Explicit handoff journal: one TSV file per folder, written ONLY when I call `/save` — the Stop hook harvests your `recap(path):` (purpose, ≤60) and `detail(path):` (handoff) lines from the final reply. Session start injects purpose for the 15 newest rows and detail only for the launch repo's worktrees; `saves show <ref>` for the rest. `[gone]` rows are trails of removed worktrees, kept until retired. `saves list` / `saves retire` manage rows, by you or by agent — never harvested from a reply.
+**~/.claude/saves/** – Explicit handoff journal: one TSV file per folder, written ONLY when I call `/save` or a skill I wrote says to save (e.g. a successful `update-plan` run) — the Stop hook harvests your `recap(path):` (purpose, ≤60) and `detail(path):` (handoff) lines from the final reply. Session start injects purpose for the 15 newest rows and detail only for the launch repo's worktrees; `saves show <ref>` for the rest. `[gone]` rows are trails of removed worktrees, kept until retired. `saves list` / `saves retire` manage rows, by you or by agent — never harvested from a reply.
 
 # Subagents
 
