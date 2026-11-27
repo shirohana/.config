@@ -29,8 +29,10 @@ layout; this file holds only what is still open.
 - `Brewfile` is the work laptop's list since the 2026-10-13 merge; the home additions (`awscli`,
   `stats`) and the casks work commented out (`ghostty`, `kitty`, `wezterm`, `tree-sitter-cli`,
   `asimov`) are untidied. Hana's call which machine's set is canonical, or whether to split.
-- Work laptop: `~/.config/btop` and `~/.config/tmux` still point into the old clone
-  `~/@shirohana/config-3`; `~/@shirohana/config-2`, `config-3`, `new-config` are stale clones.
+- Work laptop: `~/.config/btop` and `~/.config/tmux` dangle. They point into the clone
+  `~/@shirohana/config-3`; it, `config-2` and `new-config` no longer exist, checked 2026-11-27.
+  The newest btop and tmux files are on the local branch `custom-for-work`, which is on no
+  remote, under `.config/btop` and `.config/tmux`. Origin holds older versions only.
 
 ## Phase 2 — Platform trim (deferred)
 

@@ -23,6 +23,7 @@ Hand-made, no stow, no Makefile. Source is this repo, target is the live path.
 | Repo                           | Live path                                     |
 | ------------------------------ | --------------------------------------------- |
 | `config/zsh/.zshrc`            | `~/.zshrc`                                    |
+| `config/zsh/.p10k.zsh`         | `~/.p10k.zsh`                                 |
 | `config/zsh/zsh`               | `~/.config/zsh`                               |
 | `config/nvim`                  | `~/.config/nvim`                              |
 | `config/yazi`                  | `~/.config/yazi`                              |
