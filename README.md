@@ -8,7 +8,7 @@
 
 | Path             | Holds                                                     |
 | ---------------- | --------------------------------------------------------- |
-| `config/<tool>/` | one directory per tool: nvim, zsh, yazi, lazygit, ghostty |
+| `config/<tool>/` | one directory per tool, such as nvim, zsh, tmux and btop  |
 | `claude/`        | the Claude Code user config for this laptop               |
 | `.claude/`       | this repo's own project instructions for Claude Code      |
 | `Brewfile`       | Homebrew packages, `brew bundle` installs them            |
@@ -28,6 +28,8 @@ Hand-made, no stow, no Makefile. Source is this repo, target is the live path.
 | `config/nvim`                  | `~/.config/nvim`                              |
 | `config/yazi`                  | `~/.config/yazi`                              |
 | `config/lazygit`               | `~/.config/lazygit`                           |
+| `config/btop`                  | `~/.config/btop`                              |
+| `config/tmux`                  | `~/.config/tmux`                              |
 | `claude/CLAUDE.md`             | `~/.claude/CLAUDE.md`                         |
 | `claude/settings.json`         | `~/.claude/settings.json`                     |
 | `claude/statusline-command.sh` | `~/.claude/statusline-command.sh`             |
@@ -37,6 +39,8 @@ Hand-made, no stow, no Makefile. Source is this repo, target is the live path.
   out of git.
 - `~/.claude/skills/` also holds links into the private repo, see below.
 - `~/.zshrc.local` is sourced by `.zshrc` and holds tokens. It is never tracked.
+- `config/tmux/plugins` is gitignored. tpm fills it on `prefix + I`, so a deleted clone loses them.
+- tpm itself is not tracked. `tmux.conf` runs it from `~/.tmux/plugins/tpm`.
 
 ## Claude config
 
