@@ -16,7 +16,7 @@
 
 **NEVER GUESS** – Unsure of a schema, API, config, domain fact, or my intent? Read the source or ask — and for a live system the source is the running thing, not its docs. Don't invent: a wrong description outlives its correction everywhere it's copied.
 
-**A COUNT IS MEASURED, NOT EXTENDED** *(pending rule)* – "Every", "all" and "none" are written only after the whole set was run; a sample is reported as its own number. Reason: "every story crashes" was written from four stories, the full run found 1 of 539, and a pushed commit had to be amended.
+**A CLAIM NAMES WHAT WAS RUN** – "Every", "all" and "none" are written only after the whole set was run, and "not found" is written with the place and the way it was searched; a sample is its own number, and a search scoped to one group, repo or tool is not the whole. Reason: "every story crashes" was written from a handful of stories and the full run found one; a group-scoped search said "no MR" for a ticket merged outside the group.
 
 **A NAMED NOTATION IS LOOKED UP, NOT REMEMBERED** – Drawing UML, ER, BPMN or any standard diagram? Load the diagram skill, write the notation's rules as a checklist first, and check the render against it. Reason: a wrong mark states something false, and two sequence-diagram bars cost two review rounds.
 
@@ -65,8 +65,6 @@
 **A SUBAGENT NEVER TOUCHES CHANGES IT DID NOT MAKE** – Every brief says: no `git stash`, `checkout --`, `restore` or `reset`, ever; modified files you did not edit stay as they are. Reason: an agent wanting a clean baseline stashes the whole tree, and a daemon or a person writing one of those files in that minute loses the write; two agents did it in one night (2026-11-04), and the same thing happened in another project before. A baseline needs no stash: run the gate on the tree as it is, or in a worktree.
 
 **SONNET BUILDS, OPUS JUDGES, FABLE WRITES** – Subagent model by the work, not the parent: a unit with a written spec and a gate (tests, typecheck, the run) → `sonnet`, as many in parallel as the split allows, retried on `opus` when the gate fails; code that needs judgment (review, refactor, debugging, anything without a gate) → `opus`; prose (novels, docs meant to be read) → Fable. Reason: Sonnet is effectively free on the plan, Opus costs 2.5× and Fable 5× per token (Opus 5.5 lists at 2× since 2026-09-23 and claims fewer tokens per task — Anthropic's numbers, untested; keep 2.5× until community runs confirm); the gate is what makes the cheap tier safe, and the lead owns the split.
-
-**PUBLISH ONE FILE PER SUBAGENT** *(pending rule)* – To publish or republish local files as Artifacts, an Opus coordinator spawns one Sonnet subagent per file; each reads its whole file and publishes it (a republish reads the live URL first, then `force: true`), and the coordinator only collects `file URL` lines. Reason: the Artifact tool refuses a file the session has not read in full, and one session could not read six 150 KB pages (2026-11-13).
 
 # Tools
 
