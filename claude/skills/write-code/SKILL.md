@@ -1,17 +1,47 @@
 ---
 name: write-code
-description: The rules for code in my projects, split by file — how to write it, how a file and its comments are shaped, and what keeps a codebase maintainable (boundaries, shortcuts and their payback, precedents). Load before the first edit of a code file in a session, and before writing a spec for code, refactoring or reviewing it. Not for docs (write-doc) or prose.
+description: The rules for code in my projects — how to write it, how a file and its comments are shaped, and what keeps a codebase maintainable (boundaries, shortcuts and their payback, precedents). Load before the first edit of a code file in a session, and before writing a spec for code, refactoring or reviewing it. Not for docs (write-doc) or prose.
 ---
 
 # Write code
 
 Reviewing and refactoring are writing code too: the same rules say what good looks like.
-Each file holds rules with their reasons. Read the ones the work in front of you needs.
+A section moves to its own file, with a line here saying when to read it, once it is too long to read whole.
 
-| File | Read it before |
-| :-- | :-- |
-| `principles.md` | writing or changing any logic, or designing a tool |
-| `shape.md` | creating a file, moving code inside one, or writing a comment |
-| `maintain.md` | a spec, a new module or layer, a second implementation of anything, a refactor, a review |
+## Principles
 
-A rule is added to the file whose "before" matches when it would be read; a new file gets a row here.
+How logic and tools are written.
+
+**MAKE IT WORK FIRST** – Prove it works, then protect it. No theoretical defenses. The exception is a security boundary, defended from the first version: authentication and authorization, input that reaches a shell, a query or a page, keys and cryptography, and anything read from outside the system.
+
+**ZERO DUPLICATION** – Same logic twice = extract once. Grep before writing.
+
+**SINGLE SOURCE OF TRUTH** – One canonical source. Compute, don't cache. This is a code rule: a doc may repeat a fact where it is read (see `write-doc`).
+
+**A TOOL IS A BUTTON** – A tool built for an agent or a person does one thing per press, and its result never turns on a condition the caller cannot see; count the exceptions in a spec before building, and when one helps, the caller writes it as a parameter. Reason: a reminder tool that ran two minutes early on one platform "so the message lands on the minute" cost a second unit to delete; whoever wants early sets the earlier time.
+
+## Shape
+
+How a file and its comments are laid out.
+
+**NAME THE BLOCK** – A block that needs a comment to say what it does is a function waiting for a name. Extract it; the name replaces the comment.
+
+**THE FIRST SCREEN SAYS WHAT THE FILE IS** – A strategy for code humans maintain, not a hard rule: the first ~50 lines are what an editor shows without scrolling, so they carry what the file holds, can throw and exports; a reader holds a file whole up to ~200 lines. Important = worth that screen: a cheap constant or state cell sits above the functions that read it. Reason: "public first" alone filed a module's state and error below its getters; the screen test says why and how to shape a file for a human reader, where a kinds table cannot.
+
+**A COMMENT IS FOR THE NEXT EDIT, NOT THE LAST ONE** – A comment is a warning to the next editor: keep it only if deleting it could let a bug back in. The story of the last edit — what was wrong, why it changed — belongs in the commit, the spec, or a test, never the file.
+
+## Maintain
+
+What keeps a codebase workable after the unit that wrote it.
+
+**THE SECOND ONE IS BUILT AGAINST AN INTERFACE** – Bad coupling costs more than duplication: a duplicate is fixed where it is found, while a module that imports another's internals changes whenever the other does, and every later unit builds on the tangle. In a project past its proof of concept, a second platform, provider or store is the moment the boundary is written: name the interface the first one already implies, build the second against it, and let neither import the other. The boundary is then kept by a check, a list of allowed cross-imports that may only shrink. Reason: a second chat platform built "beside the first, to be extracted later" ended with each importing the other, and nothing turned red while it happened.
+
+**MARK THE SHORTCUT** – Shipped a shape you know is wrong? `FIXME` it in the source, naming the right shape and why you didn't build it. Unmarked, the next reader inherits a workaround as the design.
+
+**A SHORTCUT HAS A DUE UNIT** – A `FIXME` names the right shape; the task list names which unit pays it back and what triggers it. Reason: a "move it once the second use shows what is shared" stayed a comment for fifty units, because no unit's scope was the move.
+
+**A MERGED PRECEDENT OUTRANKS A DOCUMENTED EXAMPLE** – Writing a rule down is not enough: either delete its counter-examples from the code or make the rule mechanical (lint, type, `satisfies`), because the next author copies the nearest merged code, never the doc. Reason: one merged counter-example of a documented idiom seeded a whole feature's worth of copies a year later; the doc lost every time until a lint rule replaced it.
+
+**BORROWED IS NOT VERIFIED** – A type, example or doc section lifted from the nearest existing code is re-read for whether its name says what it holds and whether it belongs where it lands; the nearest thing is the laziest thing. Reason: a `ListColumns { hidden }` lifted from a feature became the example in a shared kit, where nobody could tell what it was.
+
+**A NEW CONCEPT IS A DOC QUESTION** – Code that introduces a concept, layer or package the docs do not describe stops for my doc call before the unit is done. Reason: the docs describe what is in use, so every new use case is a doc change, and I judge that change myself rather than find it inside a code MR.
