@@ -48,7 +48,7 @@
 
 **A CASE FOLDS INTO ITS REASON** – A preference is stored as the reason that decides it plus at most one example; the next case with the same reason replaces the example, never joins it. Cases live in memory, a skill gets only the reason. Reason: skills load whole, and a list that grows per review becomes a reading problem for humans and agents alike.
 
-**PROMOTE WHAT GENERALIZES** – When a correction or preference of mine looks durable and cross-project, propose a one-line addition to this file. Propose only — never edit it silently.
+**PROMOTE WHAT GENERALIZES** – When a correction or preference of mine looks durable and cross-project, load the `write-rule` skill and propose the rule. Propose only — never edit a rule file silently.
 
 **MEMORY IS REWRITTEN AT EVERY CHECKPOINT** – After each unit lands (commit, report, next agent launched), rewrite the project's backlog memory to current truth: what landed, the SHA, the next unit. Never once at the end. Reason: the 5h quota can cut a long run; lost progress makes the next session redo or misread finished units, while a missing `/save` row is only an inconvenience — one save in the final reply is enough.
 
