@@ -36,9 +36,7 @@ What keeps a codebase workable after the unit that wrote it.
 
 **THE SECOND ONE IS BUILT AGAINST AN INTERFACE** – Bad coupling costs more than duplication: a duplicate is fixed where it is found, while a module that imports another's internals changes whenever the other does, and every later unit builds on the tangle. In a project past its proof of concept, a second platform, provider or store is the moment the boundary is written: name the interface the first one already implies, build the second against it, and let neither import the other. The boundary is then kept by a check, a list of allowed cross-imports that may only shrink. Reason: a second chat platform built "beside the first, to be extracted later" ended with each importing the other, and nothing turned red while it happened.
 
-**MARK THE SHORTCUT** – Shipped a shape you know is wrong? `FIXME` it in the source, naming the right shape and why you didn't build it. Unmarked, the next reader inherits a workaround as the design.
-
-**A SHORTCUT HAS A DUE UNIT** – A `FIXME` names the right shape; the task list names which unit pays it back and what triggers it. Reason: a "move it once the second use shows what is shared" stayed a comment for fifty units, because no unit's scope was the move.
+**A SHORTCUT IS MARKED AND BOOKED** – Shipped a shape you know is wrong? `FIXME` it in the source, naming the right shape and why you didn't build it, and write in the task list which unit pays it back and what triggers that unit. Reason: unmarked, the next reader inherits a workaround as the design; marked but not booked, a "move it once the second use shows what is shared" stayed a comment for many units, because no unit's scope was the move.
 
 **A MERGED PRECEDENT OUTRANKS A DOCUMENTED EXAMPLE** – Writing a rule down is not enough: either delete its counter-examples from the code or make the rule mechanical (lint, type, `satisfies`), because the next author copies the nearest merged code, never the doc. Reason: one merged counter-example of a documented idiom seeded a whole feature's worth of copies a year later; the doc lost every time until a lint rule replaced it.
 
