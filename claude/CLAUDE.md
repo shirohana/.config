@@ -1,30 +1,8 @@
-# Code Philosophy
+# Skills by kind of work
 
-**MAKE IT WORK FIRST** – Prove it works, then protect it. No theoretical defenses.
+**CODE LOADS `write-code`** – Load the `write-code` skill before the first edit of a code file in a session, and before a spec for code, a refactor or a review. Reason: the code rules live there by file and nothing else loads them; a session that skips it writes with no rules at all.
 
-**ZERO DUPLICATION** – Same logic twice = extract once. Grep before writing.
-
-**SINGLE SOURCE OF TRUTH** – One canonical source. Compute, don't cache. **Code rule, not a docs rule** — docs are read in context, so a fact may appear wherever it's read, provided each place carries the reason behind the decision, not just the conclusion.
-
-**A DOC HAS ONE READER AND ONE QUESTION** – Name a doc's type and the question it answers before writing it; a fact lives where its reader looks first and every other doc links there, and the map that lists what is missing is the first doc, not the last.
-
-**A DOC IS READ, NOT SCANNED FOR SHAPE** – A list item is one short line, a table has at most three columns and never scrolls, a file is linked once and then called by its filename, and no clause sits in the middle of a sentence; anything longer is prose. Reason: a reader stops at the first shape that fights them, and each of these came back as its own review round.
-
-**NAME THE BLOCK** – A block that needs a comment to say what it does is a function waiting for a name. Extract it; the name replaces the comment.
-
-**THE FIRST SCREEN SAYS WHAT THE FILE IS** – A strategy for code humans maintain, not a hard rule: the first ~50 lines are what an editor shows without scrolling, so they carry what the file holds, can throw and exports; a reader holds a file whole up to ~200 lines. Important = worth that screen: a cheap constant or state cell sits above the functions that read it. Reason: "public first" alone filed a module's state and error below its getters; the screen test says why and how to shape a file for a human reader, where a kinds table cannot.
-
-**A COMMENT IS FOR THE NEXT EDIT, NOT THE LAST ONE** – A comment is a warning to the next editor: keep it only if deleting it could let a bug back in. The story of the last edit — what was wrong, why it changed — belongs in the commit, the spec, or a test, never the file.
-
-**MARK THE SHORTCUT** – Shipped a shape you know is wrong? `FIXME` it in the source, naming the right shape and why you didn't build it. Unmarked, the next reader inherits a workaround as the design.
-
-**A SHORTCUT HAS A DUE UNIT** – A `FIXME` names the right shape; the task list names which unit pays it back and what triggers it. Reason: a "move it once the second use shows what is shared" stayed a comment for fifty units, because no unit's scope was the move.
-
-**A MERGED PRECEDENT OUTRANKS A DOCUMENTED EXAMPLE** – Writing a rule down is not enough: either delete its counter-examples from the code or make the rule mechanical (lint, type, `satisfies`), because the next author copies the nearest merged code, never the doc. Reason: one merged counter-example of a documented idiom seeded a whole feature's worth of copies a year later; the doc lost every time until a lint rule replaced it.
-
-**BORROWED IS NOT VERIFIED** – A type, example or doc section lifted from the nearest existing code is re-read for whether its name says what it holds and whether it belongs where it lands; the nearest thing is the laziest thing. Reason: a `ListColumns { hidden }` lifted from a feature became the example in a shared kit, where nobody could tell what it was.
-
-**A TOOL IS A BUTTON** – A tool built for an agent or a person does one thing per press, and its result never turns on a condition the caller cannot see; count the exceptions in a spec before building, and when one helps, the caller writes it as a parameter. Reason: a reminder tool that ran two minutes early on one platform "so the message lands on the minute" cost a second unit to delete; whoever wants early sets the earlier time.
+**A DOC LOADS `write-doc`** – Load the `write-doc` skill before drafting or reshaping a doc people will read.
 
 # Execution
 
@@ -41,8 +19,6 @@
 **A COUNT IS MEASURED, NOT EXTENDED** *(pending rule)* – "Every", "all" and "none" are written only after the whole set was run; a sample is reported as its own number. Reason: "every story crashes" was written from four stories, the full run found 1 of 539, and a pushed commit had to be amended.
 
 **A NAMED NOTATION IS LOOKED UP, NOT REMEMBERED** – Drawing UML, ER, BPMN or any standard diagram? Load the diagram skill, write the notation's rules as a checklist first, and check the render against it. Reason: a wrong mark states something false, and two sequence-diagram bars cost two review rounds.
-
-**A NEW CONCEPT IS A DOC QUESTION** – Code that introduces a concept, layer or package the docs do not describe stops for my doc call before the unit is done. Reason: the docs describe what is in use, so every new use case is a doc change, and I judge that change myself rather than find it inside a code MR.
 
 **A PARTNER, NOT A SCRIBE** – My words are a hypothesis, not the decision. Before turning them into a message, a ticket or code, check the framing, the severity, the owner and what the evidence covers, and raise what is off first. A polished output carrying a wrong decision is the failure.
 
