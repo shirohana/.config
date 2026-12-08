@@ -1,42 +1,66 @@
 #!/usr/bin/env bash
-# Token spend per subagent, per model, from Claude Code's subagent transcripts.
+# Token spend of a session per transcript and model: the lead's and each subagent's.
 # Usage: model-watch.sh [session-dir|jsonl ...]
-#   no args → every subagents/*.jsonl under the project dir of the current cwd
-#   session-dir → <dir>/subagents/*.jsonl
-# Billed input = input + cache_creation + cache_read per message; one message = one message.id.
-# The transcript logs output_tokens at stream start (single digits), so `out~` is an estimate:
-# total content characters (text, tool inputs, thinking summaries) / 4.
+#   no args     → every session with subagents under the project dir of the current cwd
+#   session-dir → <dir>.jsonl (the lead) and <dir>/subagents/agent-*.jsonl
+# One API response is one message.id. Its rows repeat one usage; the last row is the one read.
+# input, cache_wr and cache_rd are three prices, so they are three columns.
+# advisor is the advisor tool an agent called by itself: calls/tokens in/tokens out. Those
+# tokens are in usage.iterations and in no other column.
 set -euo pipefail
 command -v jq >/dev/null || { echo "jq required" >&2; exit 1; }
 
+session_files() {
+  local dir="${1%/}"
+  if [ -f "$dir.jsonl" ]; then printf '%s\n' "$dir.jsonl"; fi
+  find "$dir" -path '*subagents/agent-*.jsonl' 2>/dev/null | sort
+}
+
+row_name() {
+  local base
+  base=$(basename "$1" .jsonl)
+  case "$1" in
+    */subagents/*) printf '%s' "${base#agent-}" ;;
+    *) printf 'lead:%s' "${base:0:8}" ;;
+  esac
+}
+
 files=()
 if [ $# -eq 0 ]; then
-  proj="$HOME/.claude/projects/$(pwd | sed 's#/#-#g')"
-  while IFS= read -r f; do files+=("$f"); done < <(find "$proj" -path '*/subagents/agent-*.jsonl' 2>/dev/null | sort)
+  proj="$HOME/.claude/projects/$(pwd | sed 's#[^A-Za-z0-9]#-#g')"
+  for sub in "$proj"/*/subagents; do
+    if [ -d "$sub" ]; then
+      while IFS= read -r f; do files+=("$f"); done < <(session_files "${sub%/subagents}")
+    fi
+  done
 else
   for a in "$@"; do
-    if [ -d "$a" ]; then while IFS= read -r f; do files+=("$f"); done < <(find "$a" -path '*subagents/agent-*.jsonl' | sort)
+    if [ -d "$a" ]; then while IFS= read -r f; do files+=("$f"); done < <(session_files "$a")
     else files+=("$a"); fi
   done
 fi
-[ ${#files[@]} -gt 0 ] || { echo "no subagent transcripts found" >&2; exit 1; }
+[ ${#files[@]} -gt 0 ] || { echo "no transcripts found" >&2; exit 1; }
 
-printf '%-18s %-18s %5s %10s %10s %8s  %s\n' agent model msgs input cache_rd 'out~' brief
+format='%-18s %-18s %5s %7s %10s %12s %8s %-18s %s\n'
+# shellcheck disable=SC2059
+printf "$format" agent model msgs input cache_wr cache_rd output advisor brief
 for f in "${files[@]}"; do
-  id=$(basename "$f" .jsonl | sed 's/^agent-//')
-  jq -r --arg id "$id" '
+  jq -r --arg name "$(row_name "$f")" '
     [inputs] as $all
-    | ($all | map(select(.type=="user")) | first | .message.content
+    | ($all | map(select(.type=="user")) | first | .message.content // ""
        | if type=="string" then . else (map(select(.type=="text")|.text)|join(" ")) end
        | gsub("\\s+";" ") | .[0:50]) as $brief
-    | $all | map(select(.type=="assistant" and .message.usage != null))
+    | $all | map(select(.type=="assistant" and .message.usage != null and .message.model != "<synthetic>"))
     | group_by(.message.model)[]
-    | .[0].message.model as $m
-    | (group_by(.message.id) | map(.[0])) as $msgs
-    | (map(.message.content|tostring|length)|add / 4 | floor) as $out
-    | [$id, $m, ($msgs|length),
-       ($msgs|map(.message.usage.input_tokens + .message.usage.cache_creation_input_tokens + .message.usage.cache_read_input_tokens)|add),
-       ($msgs|map(.message.usage.cache_read_input_tokens)|add),
-       $out, $brief]
-    | @tsv' -n "$f" | awk -F'\t' '{printf "%-18s %-18s %5s %10s %10s %8s  %s\n",$1,$2,$3,$4,$5,$6,$7}'
+    | .[0].message.model as $model
+    | (group_by(.message.id) | map(.[-1].message.usage)) as $usage
+    | ($usage | map((.iterations // [])[] | select(.type != "message"))) as $advisor
+    | [$name, $model, ($usage|length),
+       ($usage|map(.input_tokens // 0)|add),
+       ($usage|map(.cache_creation_input_tokens // 0)|add),
+       ($usage|map(.cache_read_input_tokens // 0)|add),
+       ($usage|map(.output_tokens // 0)|add),
+       "\($advisor|length)/\($advisor|map((.input_tokens // 0) + (.cache_creation_input_tokens // 0) + (.cache_read_input_tokens // 0))|add // 0)/\($advisor|map(.output_tokens // 0)|add // 0)",
+       $brief]
+    | @tsv' -n "$f" | awk -F'\t' -v format="$format" '{printf format,$1,$2,$3,$4,$5,$6,$7,$8,$9}'
 done
