@@ -121,6 +121,9 @@ A brief that produced clean reports and unasked-for handoff notes had this shape
 5. **Boundaries**: do not commit, never `git stash`, `checkout --`, `restore` or `reset` (modified files
    you did not edit are someone else's and stay as they are), do not run the dev server, do not tick hand checks,
    never `run_in_background` (foreground with a long timeout).
+   *(pending rule)* When the run has a review: start no subagent and call no advisor. Reason: the
+   advisor calls a run's writers made by themselves were over half of what those writers cost, and
+   they missed the hole the review found.
 6. **Finish rules**: delete what your change makes dead; a line that would look redundant
    gets its why; a FIXME names the right shape in at most 3 lines.
    A doc task in a brief names **where** the content joins the existing doc and what it
