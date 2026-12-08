@@ -175,6 +175,9 @@ tokens per task, stronger honesty, fewer hard-to-reverse actions, clearer report
 hypothesis; a rule relaxes only on evidence from a real run, recorded here with the run:
 - Review budget (~130k): log actual Opus tokens per change-sized review.
   Run 2026-10-14 (UserPreference, six Sonnet units, ~1,300 lines): 137k — the budget holds.
+  Run 2026-12-08 (twelve commits of moves, about 70 files): the reviewer's context peaked at
+  155k and it wrote 21k, a fifth over the budget on context alone. It found a must fix by
+  reading a check's code, and passed a load order the range had changed.
 - Gateless unit: did an Opus 5.5 implementer's unit pass review clean? Count findings.
   Run 2026-10-14: not tested, no implementer ran on Opus.
 - Hand check: did any agent tick a hand-check box or claim a check it could not run?
@@ -184,6 +187,8 @@ hypothesis; a rule relaxes only on evidence from a real run, recorded here with 
 Sonnet-side failures (the mock gate) stay as written until Sonnet 5.5 lands; repeat then. The
 2026-10-14 ⛔ had the mock-gate shape but came from the brief and the spec, which both stated the
 wrong rule; the agent built what it was told (see the spec-against-itself reason above).
+Run 2026-12-08: five Sonnet 5.5 build steps backgrounded no command and claimed no check they had
+not run. All five were moves with no wire format in them, so the mock gate is not yet repeated.
 
 ## Watch: Haiku 5.5 (the `haiku` alias since Claude Code 2.1.293, 2026-10)
 
