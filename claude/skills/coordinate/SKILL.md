@@ -34,6 +34,13 @@ or the unit goes to Opus with the reference in hand. Reason: an API client came 
 from Sonnet with every request body wrong, because its mocked server matched method and path
 only. The gate was the agent's own mocks.
 
+**A CHECK IS REVIEWED AS AN ATTACKER** *(pending rule)* – When the unit is itself a check, the
+reviewer is asked which input passes that should not, and each thing the spec's definition takes
+for granted becomes a row of the check. Reason: a boundary check was trusted on failures its lead
+made from the same definition the writer built from; two reviews in a row each found a spelling
+of an import that passed, and the writer, the lead's failures and the lead's own scan all missed
+both.
+
 **EVERY COMMIT BUILDS ALONE** – A fix for unit A never rides in unit B's commit, and review
 fixes wait until every in-flight agent has landed. Reason: review fixes committed while
 another agent held a shared file produced a commit that imports a constant only its successor
