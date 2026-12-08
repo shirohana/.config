@@ -3,7 +3,9 @@ if ! (( $+commands[eza] )); then
   return 1
 fi
 
-alias ls='eza'
+# `ls` stays the system one. eza reads its paths from stdin when stdin is not a
+# terminal and no path is given (eza-community/eza#1725), so a bare `ls` hangs
+# in scripts and agent shells.
 alias  l='eza -ahlF --group-directories-first'
 alias ll='eza -lhF --group-directories-first'
 alias la='eza -aalF --group-directories-first'
