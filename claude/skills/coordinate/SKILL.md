@@ -9,10 +9,10 @@ allowed-tools: Bash, Read, Agent
 The lead coordinates; subagents implement; only outcomes stay in the lead's context
 (FAN OUT, HAND OFF THROUGH FILES). These rules are what one ten-hour run taught, each with
 the failure it prevents. Model choice per unit is SONNET BUILDS, OPUS JUDGES, FABLE WRITES,
-with Haiku on trial for sweeps (see the watch at the end). A Fable docs unit (nine files plus
-the write-doc gates, 2026-10-14) cost ~210k tokens, the largest single spend of its run — not
-wrong, but the number to weigh before handing a docs unit to Fable whole instead of splitting it
-or writing it as the lead.
+with Haiku on trial for sweeps and Fable on trial as a build writer (see the watches at the
+end). A Fable docs unit (nine files plus the write-doc gates, 2026-10-14) cost ~210k tokens, the
+largest single spend of its run — not wrong, but the number to weigh before handing a docs unit
+to Fable whole instead of splitting it or writing it as the lead.
 
 ## Rules
 
@@ -211,3 +211,38 @@ are the lead's own counts, written into the run's tasks.md as units land:
 - Prompt size: did reading the repo push the brief past 100K and into the upper price tier?
 - Trial: one of N parallel Sonnet build units on `haiku`; the Opus review counts findings per
   unit. Promote Haiku to build units only when its count matches Sonnet's across two runs.
+
+## Watch: Fable as the build writer (runs 2026-12-07 and 2026-12-08)
+
+The question: does a Fable writer leave less for the review and fewer rounds of rework than
+Sonnet, at a cost worth it? Each line is a hypothesis; SONNET BUILDS stays as written until a run
+with judgment in it says otherwise. Costs are list price (Fable 4× Sonnet per token, Opus 2×);
+how the subscription weighs them is not known.
+
+- Spec'd moves behind a gate: no difference a review can price.
+  Run 2026-12-08 (eleven steps of one spec, a fresh writer a step, Fable and Sonnet in turn on
+  neighbours of a size): no must fix and no behaviour finding on either side; Fable's six steps
+  drew 1 should fix and 2 notes, Sonnet's five 3 and 5; no step was redone. A Fable step cost 4.5
+  to 6.2 times its neighbour, about a dollar more.
+- What Fable bought: its reports named every finding the review later made on its steps;
+  Sonnet's named one and a half of eight. A lead that reads reports and no diff gets more from
+  such a report. Not yet shown to change an outcome.
+- Sonnet's slips were of the hand, not of the reading: an edit command that did not apply (its
+  own gate caught it and it mended it), one `git add` not by path, one report without its SHA.
+  Five of five reports held against their commits.
+- A check a Fable writer wrote is no more a gate than any other writer's.
+  Run 2026-12-07: the check it wrote had a hole, the mend a Sonnet writer made left a second of
+  the same kind, and the review found both.
+- Judgment work: not tested. Both runs were moves, and the one step with judgment in it had no
+  control. Next (the owner, 2026-12-08): Sonnet keeps the moves, and the next feature unit goes
+  to a Fable writer; its review findings and rework are read beside those of the Sonnet-built
+  feature units before it, which is a weaker ruler than a pair.
+- A subagent's own advisor calls go off when the run has a review.
+  Run 2026-12-07: they were over half of what the Fable writers cost, the step written without
+  them came out as clean, and they missed the hole the review found. Run 2026-12-08: none called,
+  with the line in every brief.
+- The lead is the largest row: two fifths of the first run, as much as the eleven writers
+  together in the second, on a context of 150k tokens after its cold start. `model-watch.sh`
+  prints it as a session's first row.
+- A comparison of writers is reviewed blind: the reviewer gets the spec with the split cut out
+  and is told that more than one author wrote the range; no commit message names a model.
