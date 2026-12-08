@@ -42,4 +42,8 @@ What keeps a codebase workable after the unit that wrote it.
 
 **BORROWED IS NOT VERIFIED** – A type, example or doc section lifted from the nearest existing code is re-read for whether its name says what it holds and whether it belongs where it lands; the nearest thing is the laziest thing. Reason: a type lifted from one feature became the example in a shared kit, where its name still described the feature it came from and nobody could tell what it held.
 
+**A PORT NAMES ITS OVERRIDES** – A unit that ports code lists, in its own task-file section, every place the port must differ from the reference. Reason: a ruling that lived in the design doc's analysis section, three sections away from the unit's spec, was ported as the reference had it; the agent read its section and the reference, as briefed, and both agreed.
+
+**A PORT RE-CHECKS THE REFERENCE SINCE ITS PIN** – Before the MR goes up, diff the reference repo from the pinned commit to its tip and read every fix in the ported area. Reason: an auth module was ported from a pinned reference while the reference fixed a token-on-refresh bug in that same module; the copy did not carry the fix, and nothing in the run made the agent look.
+
 **AN IMPORT REMOVED IS A LOAD ORDER CHANGED** *(pending rule)* – After a change that adds or removes an import between modules, load every entry point the project has, each in a process of its own, not only the one the tests start from. Reason: a refactor removed one import as planned and a command-line entry stopped loading; that import had kept an old cycle in a safe order, and the gate, which loaded one entry of seven, the review and the lead's checks all passed it.
