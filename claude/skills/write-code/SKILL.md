@@ -1,6 +1,6 @@
 ---
 name: write-code
-description: The rules for code in my projects — how to write it, how a file and its comments are shaped, and what keeps a codebase maintainable (boundaries, shortcuts and their payback, precedents). Load before the first edit of a code file in a session, and before writing a spec for code, refactoring or reviewing it. Not for docs (write-doc) or prose.
+description: The rules for code in my projects — how to write it, how a file and its comments are shaped, what keeps a codebase maintainable (boundaries, shortcuts and their payback, precedents), and how a check is written and trusted. Load before the first edit of a code file in a session, and before writing a spec for code, refactoring or reviewing it. Not for docs (write-doc) or prose.
 ---
 
 # Write code
@@ -47,3 +47,13 @@ What keeps a codebase workable after the unit that wrote it.
 **A PORT RE-CHECKS THE REFERENCE SINCE ITS PIN** – Before the MR goes up, diff the reference repo from the pinned commit to its tip and read every fix in the ported area. Reason: an auth module was ported from a pinned reference while the reference fixed a token-on-refresh bug in that same module; the copy did not carry the fix, and nothing in the run made the agent look.
 
 **AN IMPORT REMOVED IS A LOAD ORDER CHANGED** *(pending rule)* – After a change that adds or removes an import between modules, load every entry point the project has, each in a process of its own, not only the one the tests start from. Reason: a refactor removed one import as planned and a command-line entry stopped loading; that import had kept an old cycle in a safe order, and the gate, which loaded one entry of seven, the review and the lead's checks all passed it.
+
+## Checks
+
+How a check is written and when it is trusted: a test, a row of a gate, a lint rule.
+
+**A CHECK IS TRUSTED AFTER IT HAS FAILED** – Before a check guards anything, make it fail once on the thing it is for, and keep that case in the suite as a row of its own, so the failure runs again on every later edit of the check. A check that has only failed on its writer's own mock, or on cases its writer made from the same definition it was built from, has not failed yet. Reason: a boundary check passed its writer, the lead's hand-made failures and the gate while a file holding one ordinary regex hid every import after it; a reviewer saw the case once, and only a row keeps it seen.
+
+**A CHECK CLAIMS ONLY WHAT IT HOLDS** – A check's first lines say what it fails on and what it leaves open, and each thing it relies on (which files it reads, what its process has already loaded, how a name must be spelled) is a row or a line of what is left open. It guards against a mistake made while working, not against someone working round it: MAKE IT WORK FIRST applies, and an input nobody writes by accident gets no row. Reason: a load check was written to run in a process that had loaded nothing else, a mend of the check made that process import the code under test, and no row held the sentence; the same check had also grown a row against a dependency pointed at its own repository.
+
+**A CHECK IS REVIEWED FOR WHAT A WRITER COULD MISS** *(pending rule)* – When the unit is itself a check, the reviewer is asked what a writer doing honest work could write that the check does not see, and reads what the code does, not what its first lines say. Reason: two checks passed their writers and the gate, and a review found in each an ordinary spelling of an import that went unseen; a review asked "which input passes that should not" returned attacks instead, and sorting them from mistakes cost a round.
