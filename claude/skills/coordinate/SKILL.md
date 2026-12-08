@@ -32,13 +32,6 @@ or the unit goes to Opus with the reference in hand. Reason: an API client came 
 from Sonnet with every request body wrong, because its mocked server matched method and path
 only. The gate was the agent's own mocks.
 
-**A CHECK IS REVIEWED AS AN ATTACKER** *(pending rule)* – When the unit is itself a check, the
-reviewer is asked which input passes that should not, and each thing the spec's definition takes
-for granted becomes a row of the check. Reason: a boundary check was trusted on failures its lead
-made from the same definition the writer built from; two reviews in a row each found a spelling
-of an import that passed, and the writer, the lead's failures and the lead's own scan all missed
-both.
-
 **EVERY COMMIT BUILDS ALONE** – A fix for unit A never rides in unit B's commit, and review
 fixes wait until every in-flight agent has landed. Reason: review fixes committed while
 another agent held a shared file produced a commit that imports a constant only its successor
@@ -134,6 +127,9 @@ and a workaround with no comment.
 
 Agents given this shape report deviations (a changed type shape, a shifted migration number)
 and write handoff notes into the task file without being asked.
+
+When the unit under review is itself a check, the review brief carries in full the question of
+`write-code`'s A CHECK IS REVIEWED FOR WHAT A WRITER COULD MISS: a reviewer does not load that skill.
 
 **Plans pin numbers in queue order.** A plan that names a migration or version number assumed
 its place in the queue; applied out of order, the real number is whatever the repo computes.
