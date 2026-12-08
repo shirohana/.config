@@ -74,16 +74,6 @@ failure is its own. Reason: a per-worktree setup step the agent had not run made
 chains abort before the edit, so its early edits silently did not apply and the report
 described a tree that did not exist.
 
-**A PORT NAMES ITS OVERRIDES** – A unit that ports code lists, in its own task-file section,
-every place the port must differ from the reference. Reason: a ruling that lived in the design
-doc's analysis section, three sections away from the unit's spec, was ported as the reference
-had it; the agent read its section and the reference, as briefed, and both agreed.
-
-**A PORT RE-CHECKS THE REFERENCE SINCE ITS PIN** – Before the MR goes up, diff the reference
-repo from the pinned commit to its tip and read every fix in the ported area. Reason: an auth
-module was ported from a pinned reference while the reference fixed a token-on-refresh bug in
-that same module; the copy did not carry the fix, and nothing in the run made the agent look.
-
 **A REVIEW FINDING IS CHECKED AGAINST THE LINT CONFIG BEFORE IT IS APPLIED** – A reviewer's
 "revert to X" or "use Y" is grepped against the project's lint rules and their comments before
 the lead applies it. Reason: an Opus review of a provider said "revert to `extends WithChildren`";
