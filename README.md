@@ -30,6 +30,7 @@ Hand-made, no stow, no Makefile. Source is this repo, target is the live path.
 | `config/lazygit`               | `~/.config/lazygit`                           |
 | `config/btop`                  | `~/.config/btop`                              |
 | `config/tmux`                  | `~/.config/tmux`                              |
+| `config/herdr/config.toml`     | `~/.config/herdr/config.toml`                 |
 | `claude/CLAUDE.md`             | `~/.claude/CLAUDE.md`                         |
 | `claude/settings.json`         | `~/.claude/settings.json`                     |
 | `claude/statusline-command.sh` | `~/.claude/statusline-command.sh`             |
@@ -39,6 +40,7 @@ Hand-made, no stow, no Makefile. Source is this repo, target is the live path.
   out of git.
 - `~/.claude/skills/` also holds links into the private repo, see below.
 - `~/.zshrc.local` is sourced by `.zshrc` and holds tokens. It is never tracked.
+- herdr links only `config.toml`: `~/.config/herdr` also holds its sockets, logs and session state.
 - `config/tmux/plugins` is gitignored. tpm fills it on `prefix + I`, so a deleted clone loses them.
 - tpm itself is not tracked. `tmux.conf` runs it from `~/.tmux/plugins/tpm`.
 
