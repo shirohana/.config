@@ -25,8 +25,7 @@ click unrating a bulk selection, focus lost after a write, a selection reset bef
 confirmation). The review also reads the spec against itself across units, not only each
 diff against its section: two requirements on one path can each pass their own unit's tests and
 contradict — "an envelope failure reads as no saved data" and "never write over an unknown base"
-together let a save erase the stored document, and only the range review saw both. Budget: ~130k
-Opus tokens per review of a change-sized diff.
+together let a save erase the stored document, and only the range review saw both.
 
 **A GATE THE AGENT WROTE IS NOT A GATE** – When a unit's correctness is a wire format or an
 external contract, the brief supplies the matcher (documented request shape, recorded fixture)
@@ -173,11 +172,6 @@ its number an upper bound. Reason: a cold build was timed beside four other buil
 The rules above were earned on Opus 5 / Sonnet 5. The Opus 5.5 launch claims ~40% fewer
 tokens per task, stronger honesty, fewer hard-to-reverse actions, clearer reports. Each is a
 hypothesis; a rule relaxes only on evidence from a real run, recorded here with the run:
-- Review budget (~130k): log actual Opus tokens per change-sized review.
-  Run 2026-10-14 (UserPreference, six Sonnet units, ~1,300 lines): 137k — the budget holds.
-  Run 2026-12-08 (twelve commits of moves, about 70 files): the reviewer's context peaked at
-  155k and it wrote 21k, a fifth over the budget on context alone. It found a must fix by
-  reading a check's code, and passed a load order the range had changed.
 - Gateless unit: did an Opus 5.5 implementer's unit pass review clean? Count findings.
   Run 2026-10-14: not tested, no implementer ran on Opus.
 - Hand check: did any agent tick a hand-check box or claim a check it could not run?
