@@ -1,5 +1,7 @@
 alias h='herdr'
 
+source <(herdr completion zsh)
+
 # Workspace label for the current directory: <repo>/<branch> inside git, so every
 # repo's `dev` worktree reads as `myrepo/dev`, not a sidebar full of `dev`.
 # Outside git, the last two path segments.
@@ -20,6 +22,6 @@ _herdr_workspace_label() {
 }
 
 # Open a herdr workspace here, labelled by _herdr_workspace_label.
-hws() {
+hh() {
   herdr workspace create --cwd "$PWD" --label "$(_herdr_workspace_label)" --focus
 }
