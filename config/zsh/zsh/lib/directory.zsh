@@ -6,6 +6,15 @@ setopt auto_pushd
 setopt pushd_ignore_dups
 setopt pushdminus
 
+# Report the shell's directory to the terminal (OSC 7) before every prompt, so a
+# new tab or pane opens here. Per prompt, not per cd: after yazi quits without a
+# cd, its own last report must be overwritten.
+function _report_cwd() {
+  printf '\e]7;file://%s%s\a' "$HOST" "$PWD"
+}
+autoload -Uz add-zsh-hook
+add-zsh-hook precmd _report_cwd
+
 function d() {
   if [[ -n $1 ]]; then
     dirs "$@"

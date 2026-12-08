@@ -11,7 +11,5 @@ if ! (( $+commands[zoxide] )); then
 fi
 
 function z() {
-  __zoxide_z "$@" || return
-  # Send xterm OSC 7 sequence to notify the new working dir
-  print -Pn "\e]7;file://$HOST$PWD\a"
+  __zoxide_z "$@"
 }
