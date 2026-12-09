@@ -25,3 +25,7 @@ _herdr_workspace_label() {
 hh() {
   herdr workspace create --cwd "$PWD" --label "$(_herdr_workspace_label)" --focus
 }
+
+# Claude Code does not know herdr renders OSC 8 hyperlinks, so it prints links as
+# plain text there; FORCE_HYPERLINK makes it emit them as links.
+[ "$TERM_PROGRAM" = herdr ] && export FORCE_HYPERLINK=1
