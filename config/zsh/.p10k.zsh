@@ -46,6 +46,10 @@
   # last prompt line gets hidden if it would overlap with left prompt.
   typeset -g POWERLEVEL9K_RIGHT_PROMPT_ELEMENTS=(
     # =========================[ Line #1 ]=========================
+    # Keep empty: a right part here pads line 1 to full width, and a terminal that
+    # rewraps it on resize leaves zsh redrawing the prompt one line off.
+    # =========================[ Line #2 ]=========================
+    newline                 # \n
     status                  # exit code of the last command
     command_execution_time  # duration of the last command
     background_jobs         # presence of background jobs
@@ -107,8 +111,6 @@
     per_directory_history   # Oh My Zsh per-directory-history local/global indicator
     # cpu_arch              # CPU architecture
     time                    # current time
-    # =========================[ Line #2 ]=========================
-    newline                 # \n
     # ip                    # ip address and bandwidth usage for a specified network interface
     # public_ip             # public IP address
     # proxy                 # system-wide http/https/ftp proxy
