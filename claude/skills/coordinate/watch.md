@@ -47,12 +47,18 @@ are the lead's own counts, written into the run's tasks.md as units land:
 - Trial: one of N parallel Sonnet build units on `haiku`; the Opus review counts findings per
   unit. Promote Haiku to build units only when its count matches Sonnet's across two runs.
 
-## Watch: Fable as the build writer (runs 2026-12-07 and 2026-12-08)
+## Fable as the build writer: closed 2026-12-12 (runs 2026-12-07, 2026-12-08 and 2026-12-12)
 
-The question: does a Fable writer leave less for the review and fewer rounds of rework than
-Sonnet, at a cost worth it? Each line is a hypothesis; SONNET BUILDS stays as written until a run
-with judgment in it says otherwise. Costs are list price (Fable 4× Sonnet per token, Opus 2×);
-how the subscription weighs them is not known.
+Closed on the owner's audit of the third run: a build unit keeps its Sonnet writer, as SONNET BUILDS
+says, and no unit goes to a Fable writer as a trial. The question was: does a Fable writer leave
+less for the review and fewer rounds of rework than Sonnet, at a cost worth it? It was worth
+asking when Fable 5.2 came down to 4× Sonnet a token: a writer that reads a spec better could have
+paid for itself in findings and redone steps. Three runs did not show it. Each writer drew a must
+fix of its own, no step was redone for either, and a Fable step cost 4.5 to 6.2 times its
+neighbour on moves and about twice a spec item on a feature. Open it again on a new model of either
+tier, or when reviews keep finding a Sonnet writer's misreading of a spec. Costs are list price
+(Fable 4× Sonnet per token and 2× per cache-read token, Opus 2×); how the subscription weighs them
+is not known.
 
 - Spec'd moves behind a gate: no difference a review can price.
   Run 2026-12-08 (eleven steps of one spec, a fresh writer a step, Fable and Sonnet in turn on
@@ -69,10 +75,8 @@ how the subscription weighs them is not known.
 - A check a Fable writer wrote is no more a gate than any other writer's.
   Run 2026-12-07: the check it wrote had a hole, the mend a Sonnet writer made left a second of
   the same kind, and the review found both.
-- Judgment work: not tested. Both runs were moves, and the one step with judgment in it had no
-  control. Next (the owner, 2026-12-08): Sonnet keeps the moves, and the next feature unit goes
-  to a Fable writer; its review findings and rework are read beside those of the Sonnet-built
-  feature units before it, which is a weaker ruler than a pair.
+- The first two runs were moves, and their one step with judgment in it had no control; the owner
+  (2026-12-08) gave the next feature unit to a Fable writer, which is the run below.
 - A feature with judgment in it: about twice the cost a spec item, and no less left for the review.
   Run 2026-12-12 (one spec in three steps, a writer a step: the first and third Sonnet, the second
   Fable; the owner moved the third to Sonnet while it ran). At list price, with cache reads and
