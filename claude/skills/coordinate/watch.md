@@ -62,6 +62,7 @@ how the subscription weighs them is not known.
 - What Fable bought: its reports named every finding the review later made on its steps;
   Sonnet's named one and a half of eight. A lead that reads reports and no diff gets more from
   such a report. Not yet shown to change an outcome.
+  Run 2026-12-12: the same of its report, and the lead read the diff and ran the review all the same.
 - Sonnet's slips were of the hand, not of the reading: an edit command that did not apply (its
   own gate caught it and it mended it), one `git add` not by path, one report without its SHA.
   Five of five reports held against their commits.
@@ -72,13 +73,24 @@ how the subscription weighs them is not known.
   control. Next (the owner, 2026-12-08): Sonnet keeps the moves, and the next feature unit goes
   to a Fable writer; its review findings and rework are read beside those of the Sonnet-built
   feature units before it, which is a weaker ruler than a pair.
+- A feature with judgment in it: about twice the cost a spec item, and no less left for the review.
+  Run 2026-12-12 (one spec in three steps, a writer a step: the first and third Sonnet, the second
+  Fable; the owner moved the third to Sonnet while it ran). At list price, with cache reads and
+  writes priced apart: the Fable step $12.47 for 6 items, the Sonnet steps $9.65 for 10 and $1.40
+  for 5. The gap is narrower than on moves because the Sonnet writer of the large step took 159
+  responses to the Fable writer's 61. Every writer's first full gate failed. The review found 1 must
+  fix on the Fable step (the spec's own sentence, built as written) and the lead 1 more (the
+  writer's reading against the spec's letter, which its report named as a choice); on the large
+  Sonnet step 5 must fix, one of them the writer's and four the spec's or the lead's, and the lead
+  2 more; on the small one none. Three steps of unlike size, one writer each: rows, not a pair.
 - A subagent's own advisor calls go off when the run has a review.
   Run 2026-12-07: they were over half of what the Fable writers cost, the step written without
   them came out as clean, and they missed the hole the review found. Run 2026-12-08: none called,
   with the line in every brief.
 - The lead is the largest row: two fifths of the first run, as much as the eleven writers
   together in the second, on a context of 150k tokens after its cold start. `model-watch.sh`
-  prints it as a session's first row.
+  prints it as a session's first row. Run 2026-12-12: $24 of $53, half of it cache writes at the
+  one-hour price.
 - A comparison of writers is reviewed blind: the reviewer gets the spec with the split cut out
   and is told that more than one author wrote the range; no commit message names a model.
 
