@@ -1,14 +1,20 @@
 ---
 name: fold-commits
-description: Fold a branch's run of checkpoint commits into one well-authored commit whose message describes the codebase, not the run. Use when a unit of work is done and the user wants to "fold up the commits", squash checkpoints, or clean the branch before pushing or opening a PR.
+description: Fold a branch's run of checkpoint commits into one well-authored commit per thing the branch changes, each message describing the codebase, not the run. Use when a unit of work is done and the user wants to "fold up the commits", squash checkpoints, or clean the branch before pushing or opening a PR.
 allowed-tools: Bash, Read
 ---
 
-# Fold Checkpoint Commits Into One
+# Fold Checkpoint Commits
 
 Checkpoint commits are deliberately run-narrative (AUTO COMMIT CHECKPOINTS). The fold has a
-different job: one commit whose message says what changed, nothing more. A fold **rewrites**;
+different job: commits whose messages say what changed, nothing more. A fold **rewrites**;
 it never concatenates. Work locally. **Never push** — the user reviews and pushes.
+
+A fold produces one commit per thing the branch changes. Group the range by scope (a shared
+module's change, an infrastructure option, the feature), order the groups by dependency, and
+check that each commit builds alone. One commit is the case where the branch does one thing.
+Reason: a fold put an error-code constant, a shared axios option and a feature under one
+feature-scoped title, and the reviewer could no longer see what the MR held.
 
 Optional argument `$ARGUMENTS`: a base ref (`main`, a SHA) or an OpenSpec change name.
 Given, it skips auto-detection.
@@ -109,14 +115,18 @@ A message is a log for tracing, not a record; a reason parked there stays unread
 
 ### 5. Fold
 
-Write the message to a temp file, soft-reset, commit once:
+Write one message file per group, soft-reset, then commit the groups in dependency order:
 
 ```
 git reset --soft <base>
-git commit -F <message-file>
+git reset                                   # unstage; the working tree keeps every change
+git add <paths of the first group> && git commit -F <message-file-1>
+git add -A && git commit -F <message-file-last>
 ```
 
-`reset --soft` keeps every file change staged; the single commit re-records the whole range.
+With one group, skip the unstage and commit once. `reset --soft` keeps every file change, so
+the commits together re-record the whole range. Then check out each commit but the last,
+detached, run the type check and that group's tests, and return to the branch.
 Interactive rebase is unavailable in this environment — this is the deliberate substitute.
 
 **Conflicts are never the lead's to resolve.** On a conflict, classify it before touching
