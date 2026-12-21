@@ -1,0 +1,23 @@
+#!/bin/bash
+# safe-stop-verdict — reads one assistant message on stdin and prints how its
+# safe-stop line judged the session: safe | unsafe | ?
+#
+# The safe-stop line is the last line that carries a marker below. Prose above
+# it that says "unsafe" loses to the line after it; recap()/detail() lines never
+# count. The Chinese markers are the wordings found in real replies: a wording
+# not listed here prints "?", so add it here and as a row in
+# ../test/safe-stop-verdict.test.sh.
+# macOS /bin/bash 3.2. No dependencies.
+set -u
+
+SAFE='safe to drop|可以安全(結束|中斷|離開)'
+UNSAFE='not safe|unsafe|不能(直接)?(結束|中斷|離開)|不安全'
+
+line=$(grep -iE "$SAFE|$UNSAFE" | grep -vE '^(recap|detail)\(' | tail -1)
+if [ -z "$line" ]; then
+  echo '?'
+elif printf '%s' "$line" | grep -qiE "$UNSAFE"; then
+  echo unsafe
+else
+  echo safe
+fi

@@ -6,7 +6,8 @@
 # Requires: jq. macOS /bin/bash (3.2) compatible. No machine-specific paths.
 set -u
 
-SAVES="$(cd "$(dirname "$0")/../bin" && pwd)/saves"
+BIN="$(cd "$(dirname "$0")/../bin" && pwd)"
+SAVES="$BIN/saves"
 SAVES_DIR="${SAVES_DIR:-$HOME/.claude/saves}"; export SAVES_DIR
 HEAD_DIR="$SAVES_DIR/.heads"
 TAB=$(printf '\t')
@@ -17,15 +18,8 @@ last_msg=$(printf '%s' "$input" | jq -r '.last_assistant_message // empty')
 [ -n "$last_msg" ] || exit 0
 case "$last_msg" in *"recap("*"):"*) ;; *) exit 0 ;; esac
 
-# session-wide drop-safety verdict — judged from the safe-stop LINE only,
-# never the whole message (prose mentioning "unsafe" must not flip the flag)
-flag="?"
-ss_line=$(printf '%s\n' "$last_msg" | grep -iE 'safe to drop|not safe|unsafe' \
-  | grep -vE '^(recap|detail)\(' | tail -1)
-if [ -n "$ss_line" ]; then
-  if printf '%s' "$ss_line" | grep -qiE 'not safe|unsafe'; then flag="unsafe"
-  elif printf '%s' "$ss_line" | grep -qi 'safe to drop'; then flag="safe"; fi
-fi
+# session-wide drop-safety verdict, from the safe-stop line only
+flag=$(printf '%s\n' "$last_msg" | bash "$BIN/safe-stop-verdict")
 
 snapshot="$HEAD_DIR/$session_id"
 
