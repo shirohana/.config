@@ -1,0 +1,183 @@
+#!/bin/bash
+# keepalive — keeps an idle session's prompt cache warm with one ping per 50 minutes.
+# The one reader/writer of ~/.claude/keepalive/; the hooks and the statusline call it.
+# Spec: ../hooks/README.md
+#
+#   keepalive arm              Stop JSON on stdin; prints "<seconds> <token>" when a ping is due
+#   keepalive due <id> <token> exit 0 when that sleeper should ping now
+#   keepalive busy             UserPromptSubmit JSON on stdin; clears the pending ping
+#   keepalive end              SessionEnd JSON on stdin; removes the row
+#   keepalive on <id> [time]   manual for 90m / 2h (default 2h, at most 8h)
+#   keepalive off <id>         never arm this session
+#   keepalive auto <id>        remove the row; the safe-stop line decides again
+#   keepalive list             every row; prunes stale ones
+#   keepalive segment <id>     statusline text, empty with no row
+#
+# Row file <session id>, one TSV line:
+#   mode  until  next  pings  token  cwd
+# mode auto|manual|off; until/next are epochs (0 = none); token "-" = nothing pending.
+# Requires jq. macOS /bin/bash 3.2. KEEPALIVE_DIR and KEEPALIVE_NOW (epoch) overridable.
+set -u
+
+KEEPALIVE_DIR="${KEEPALIVE_DIR:-$HOME/.claude/keepalive}"
+PING_INTERVAL=3000
+AUTO_CAP=10800
+MANUAL_DEFAULT=7200
+MANUAL_MAX=28800
+LATE_GRACE=480
+PRUNE_AFTER=86400
+PRUNE_OFF_AFTER=2592000
+VERDICT="$(cd "$(dirname "$0")/../../save/bin" && pwd)/safe-stop-verdict"
+TAB=$(printf '\t')
+
+die() { printf 'keepalive: %s\n' "$*" >&2; exit 1; }
+
+now() { printf '%s' "${KEEPALIVE_NOW:-$(date +%s)}"; }
+clock() { date -r "$1" +%H:%M; }
+shrink_home() { case "$1" in "$HOME"*) printf '~%s' "${1#"$HOME"}" ;; *) printf '%s' "$1" ;; esac; }
+
+# ---- commands ----
+
+cmd_arm() {
+  local json id cwd ping msg verdict t; json=$(cat)
+  id=$(jq -r '.session_id // empty' <<<"$json"); check_id "$id"
+  cwd=$(jq -r '.cwd // empty' <<<"$json")
+  ping=$(jq -r '.stop_hook_active // false' <<<"$json")
+  msg=$(jq -r '.last_assistant_message // empty' <<<"$json")
+  t=$(now)
+  read_row "$id" || R_MODE=none
+  [ "$R_MODE" = off ] && return 0
+  if [ "$ping" = true ]; then
+    [ "$R_MODE" = none ] && return 0
+    arm_next "$id" "$R_MODE" "$R_UNTIL" "$((R_PINGS + 1))" "$cwd"
+  elif [ "$R_MODE" = manual ] && [ "$t" -le "$R_UNTIL" ]; then
+    arm_next "$id" manual "$R_UNTIL" 0 "$cwd"
+  else
+    verdict=$(bash "$VERDICT" <<<"$msg")
+    if [ "$verdict" = unsafe ]; then
+      arm_next "$id" auto "$((t + AUTO_CAP))" 0 "$cwd"
+    else
+      remove_row "$id"
+    fi
+  fi
+}
+
+cmd_due() {
+  local id="${1:-}" token="${2:-}"; check_id "$id"
+  read_row "$id" || return 1
+  [ "$R_TOKEN" = "$token" ] || return 1
+  if [ "$(now)" -gt "$((R_NEXT + LATE_GRACE))" ]; then remove_row "$id"; return 1; fi
+}
+
+cmd_busy() {
+  local id; id=$(session_of_stdin)
+  read_row "$id" || return 0
+  [ "$R_MODE" = off ] && return 0
+  write_row "$id" "$R_MODE" "$R_UNTIL" 0 "$R_PINGS" - "$R_CWD"
+}
+
+cmd_end() { remove_row "$(session_of_stdin)"; }
+
+cmd_on() {
+  local id="${1:-}" secs; check_id "$id"
+  secs=$MANUAL_DEFAULT
+  if [ $# -ge 2 ]; then secs=$(seconds_of "$2") || die "cannot use duration '$2': use 90m or 2h, at most 8h"; fi
+  read_row "$id" || R_CWD=-
+  write_row "$id" manual "$(($(now) + secs))" 0 0 - "$R_CWD"
+}
+
+cmd_off() {
+  local id="${1:-}"; check_id "$id"
+  read_row "$id" || R_CWD=-
+  write_row "$id" off 0 0 0 - "$R_CWD"
+}
+
+cmd_auto() { check_id "${1:-}"; remove_row "$1"; }
+
+cmd_list() {
+  local f id t; t=$(now)
+  [ -d "$KEEPALIVE_DIR" ] || return 0
+  prune_rows "$t"
+  for f in "$KEEPALIVE_DIR"/*; do
+    [ -f "$f" ] || continue
+    id=$(basename "$f"); read_row "$id" || continue
+    printf '%s\t%s\tnext %s\tstop %s\tpings %s\t%s\n' "$id" "$R_MODE" "$(next_label "$t")" \
+      "$([ "$R_UNTIL" -gt 0 ] && clock "$R_UNTIL" || echo -)" "$R_PINGS" "$(shrink_home "$R_CWD")"
+  done
+}
+
+cmd_segment() {
+  local id="${1:-}"; check_id "$id"
+  read_row "$id" || return 0
+  if [ "$R_MODE" = off ]; then echo '♡ off'
+  elif [ "$R_NEXT" -gt 0 ]; then echo "♥ $R_MODE →$(clock "$R_NEXT") ≤$(clock "$R_UNTIL")"
+  else echo "♥ $R_MODE ≤$(clock "$R_UNTIL")"
+  fi
+}
+
+# ---- helpers ----
+
+# a session id becomes a file name and arrives from outside
+check_id() {
+  case "$1" in ''|*[!A-Za-z0-9_-]*) die "bad session id '$1'" ;; esac
+}
+
+session_of_stdin() {
+  local id; id=$(jq -r '.session_id // empty'); check_id "$id"; printf '%s' "$id"
+}
+
+# 90m or 2h -> seconds; fails on anything else, zero or above the maximum
+seconds_of() {
+  local s
+  [[ $1 =~ ^([0-9]{1,4})([mh])$ ]] || return 1
+  s=$((10#${BASH_REMATCH[1]} * $([ "${BASH_REMATCH[2]}" = h ] && echo 3600 || echo 60)))
+  [ "$s" -gt 0 ] && [ "$s" -le "$MANUAL_MAX" ] || return 1
+  printf '%s' "$s"
+}
+
+# writes the row with a pending ping, or removes it when the ping would pass `until`
+arm_next() {
+  local id="$1" mode="$2" until="$3" pings="$4" cwd="$5" t token; t=$(now)
+  if [ "$((t + PING_INTERVAL))" -gt "$until" ]; then remove_row "$id"; return 0; fi
+  token="$t-$$-$RANDOM"
+  write_row "$id" "$mode" "$until" "$((t + PING_INTERVAL))" "$pings" "$token" "$cwd"
+  printf '%s %s\n' "$PING_INTERVAL" "$token"
+}
+
+next_label() {
+  if [ "$R_NEXT" -le 0 ]; then echo -
+  elif [ "$1" -gt "$((R_NEXT + LATE_GRACE))" ]; then echo missed
+  else clock "$R_NEXT"
+  fi
+}
+
+# removes rows not written for 24 hours, off rows after 30 days (file mtime vs the clock)
+prune_rows() {
+  local f age limit
+  for f in "$KEEPALIVE_DIR"/*; do
+    [ -f "$f" ] || continue
+    age=$(($1 - $(stat -f %m "$f")))
+    limit=$PRUNE_AFTER
+    case "$(cut -f1 "$f")" in off) limit=$PRUNE_OFF_AFTER ;; esac
+    [ "$age" -gt "$limit" ] && rm -f "$f"
+  done
+}
+
+# read_row <id> fills R_MODE R_UNTIL R_NEXT R_PINGS R_TOKEN R_CWD; fails with no row
+read_row() {
+  [ -f "$KEEPALIVE_DIR/$1" ] || return 1
+  IFS="$TAB" read -r R_MODE R_UNTIL R_NEXT R_PINGS R_TOKEN R_CWD <"$KEEPALIVE_DIR/$1"
+}
+
+# write_row <id> <mode> <until> <next> <pings> <token> <cwd>
+write_row() {
+  mkdir -p "$KEEPALIVE_DIR"
+  printf '%s\t%s\t%s\t%s\t%s\t%s\n' "${@:2}" >"$KEEPALIVE_DIR/$1"
+}
+
+remove_row() { rm -f "$KEEPALIVE_DIR/$1"; }
+
+case "${1:-}" in
+  arm|due|busy|end|on|off|auto|list|segment) cmd="cmd_$1"; shift; "$cmd" "$@" ;;
+  *) die "usage: keepalive arm|due|busy|end|on|off|auto|list|segment" ;;
+esac

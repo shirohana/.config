@@ -42,6 +42,13 @@ if [ -n "$transcript" ] && [ -f "$transcript" ]; then
   fi
 fi
 
+session_id=$(echo "$input" | jq -r '.session_id // empty')
+keepalive_bin="$HOME/.claude/skills/keepalive/bin/keepalive"
+keepalive_str=""
+if [ -n "$session_id" ] && [ -x "$keepalive_bin" ]; then
+  keepalive_str=$("$keepalive_bin" segment "$session_id" 2>/dev/null)
+fi
+
 five_pct=$(echo "$input" | jq -r '.rate_limits.five_hour.used_percentage // empty')
 five_resets=$(echo "$input" | jq -r '.rate_limits.five_hour.resets_at // empty')
 if [ -n "$five_pct" ]; then
@@ -80,6 +87,7 @@ _print() {
 [ -n "$five_str" ]  && _print "0;33" "$five_str"
 [ -n "$week_str" ]  && _print "0;33" "$week_str"
 [ -n "$last_response_str" ] && _print "0;90" "$last_response_str"
+[ -n "$keepalive_str" ]     && _print "0;31" "$keepalive_str"
 [ -n "$dir_display" ] && _print "0;36" "$dir_display"
 
 echo ""

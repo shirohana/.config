@@ -69,7 +69,10 @@ point here.
    `~/.claude`.
 4. Link `~/.claude/skills/save/bin/saves` to `/usr/local/bin/saves` so the `saves` command
    works.
-5. Start `claude` once. The session-start banner lists saved handoffs when the save hook is
+5. Where `~/.claude/settings.json` is its own file and not a link, copy the `hooks` entries of
+   `claude/settings.json` into it. A skill with hooks says what its entries do in its
+   `hooks/README.md`.
+6. Start `claude` once. The session-start banner lists saved handoffs when the save hook is
    wired.
 
 ## Also see
