@@ -19,6 +19,12 @@ Sonnet-side failures (the mock gate) stay as written until Sonnet 5.5 lands; rep
 wrong rule; the agent built what it was told (see the spec-against-itself reason above).
 Run 2026-12-08: five Sonnet 5.5 build steps backgrounded no command and claimed no check they had
 not run. All five were moves with no wire format in them, so the mock gate is not yet repeated.
+Run 2026-12-21 (API usage audit, read-only, no repo): 13 Sonnet 5.5 inventory units all passed a
+coverage gate the lead wrote, and three Opus reviews overturned none of their 26 not-in-use verdicts.
+Five Sonnet writers then copied payload files into a Google Sheet by hand: 9 of about 2,000 cells came
+out wrong (a null-padded array sent one row short on three tabs, one typo), every one caught by the
+lead's re-read of the sheet. Two writers reported the slip themselves. A copy step has no gate of its
+own, so the re-read is the gate; send sparse cells as explicit small ranges, never a padded array.
 
 ## Watch: Haiku 5.5 (the `haiku` alias since Claude Code 2.1.293, 2026-10)
 
