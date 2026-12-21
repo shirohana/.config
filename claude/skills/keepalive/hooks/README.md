@@ -70,7 +70,7 @@ overrides the folder, and `KEEPALIVE_NOW` overrides the clock with an epoch, for
 | `keepalive list`              | every row: mode, next ping, stop time, pings, folder    |
 | `keepalive segment <id>`      | the statusline text of one session, empty with no row   |
 
-- **`on`, `off`, `auto`:** they only write the row. The Stop that ends the turn arms or disarms.
+- **`on`, `off`, `auto`:** they write the row and print one line. The Stop that ends the turn arms or disarms.
 - **`busy`:** it leaves `off` rows alone and keeps the mode and stop time of the others.
 - **`list`:** a row whose ping is more than 8 minutes overdue is shown as `missed`.
 - **Pruning:** `list` removes rows not written for 24 hours, and `off` rows after 30 days.

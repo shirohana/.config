@@ -36,6 +36,7 @@ busy() { jq -n --arg id "${1:-$S}" '{session_id:$id,cwd:"/x"}' | "$BIN" busy; }
 row() { cat "$KEEPALIVE_DIR/${1:-$S}" 2>/dev/null || echo NOROW; }
 field() { row "${2:-$S}" | cut -f"$1"; }   # 1 mode 2 until 3 next 4 pings 5 token 6 cwd
 
+switch() { "$BIN" "$@" >/dev/null; }   # on / off / auto, without their one-line reply
 # an unsafe real turn at the current clock; row becomes auto, pending
 arm_auto() { arm_real "$UNSAFE_MSG" >/dev/null; }
 
@@ -96,52 +97,52 @@ expect 'due refuses a late sleeper and removes the row: row' NOROW "$(row)"
 reset; arm_auto; tok=$(field 5); at $((NOW + 3000 + 480)); "$BIN" due "$S" "$tok"
 expect 'due accepts at the edge of the grace' 0 $?
 
-reset; "$BIN" on "$S"
+reset; switch on "$S"
 expect 'on defaults to two hours: row' "manual	$((NOW + 7200))	0	0	-	-" "$(row)"
 
-reset; "$BIN" on "$S" 90m; m=$(field 2); "$BIN" on "$S" 3h
+reset; switch on "$S" 90m; m=$(field 2); switch on "$S" 3h
 expect 'on takes minutes and hours: 90m' $((NOW + 5400)) "$m"
 expect 'on takes minutes and hours: 3h' $((NOW + 10800)) "$(field 2)"
 
-reset; "$BIN" on "$S" 1h; before=$(row)
-"$BIN" on "$S" 9h 2>/dev/null; rc=$?
+reset; switch on "$S" 1h; before=$(row)
+switch on "$S" 9h 2>/dev/null; rc=$?
 expect 'on refuses more than eight hours: exit' 1 $rc
 expect 'on refuses more than eight hours: row unchanged' "$before" "$(row)"
-"$BIN" on "$S" 8h; expect 'on accepts exactly eight hours' $((NOW + 28800)) "$(field 2)"
-"$BIN" on "$S" 1h
+switch on "$S" 8h; expect 'on accepts exactly eight hours' $((NOW + 28800)) "$(field 2)"
+switch on "$S" 1h
 for bad in abc 2d 0h; do
-  before=$(row); "$BIN" on "$S" "$bad" 2>/dev/null; rc=$?
+  before=$(row); switch on "$S" "$bad" 2>/dev/null; rc=$?
   expect "on refuses a duration it cannot read: $bad exit" 1 $rc
   expect "on refuses a duration it cannot read: $bad row" "$before" "$(row)"
 done
 
-reset; "$BIN" on "$S" 3h; out=$(arm_real "$SAFE_MSG")
+reset; switch on "$S" 3h; out=$(arm_real "$SAFE_MSG")
 expect_match 'manual arms on a safe turn: output' '^3000 ' "$out"
 expect 'manual arms on a safe turn: mode' manual "$(field 1)"
 
-reset; "$BIN" on "$S" 3h; arm_real "$UNSAFE_MSG" >/dev/null
+reset; switch on "$S" 3h; arm_real "$UNSAFE_MSG" >/dev/null
 expect 'manual keeps its stop time on an unsafe turn' $((NOW + 10800)) "$(field 2)"
 
-reset; "$BIN" on "$S" 30m; at $((NOW + 1801)); arm_real "$SAFE_MSG" >/dev/null
+reset; switch on "$S" 30m; at $((NOW + 1801)); arm_real "$SAFE_MSG" >/dev/null
 expect 'manual past its stop time is judged by the line: safe' NOROW "$(row)"
-reset; "$BIN" on "$S" 30m; at $((NOW + 1801)); arm_real "$UNSAFE_MSG" >/dev/null
+reset; switch on "$S" 30m; at $((NOW + 1801)); arm_real "$UNSAFE_MSG" >/dev/null
 expect 'manual past its stop time is judged by the line: unsafe mode' auto "$(field 1)"
 expect 'manual past its stop time is judged by the line: unsafe until' $((NOW + 1801 + 10800)) "$(field 2)"
 
-reset; "$BIN" on "$S" 30m; out=$(arm_real "$UNSAFE_MSG")
+reset; switch on "$S" 30m; out=$(arm_real "$UNSAFE_MSG")
 expect 'manual ends when the next ping would pass the stop time: output' "" "$out"
 expect 'manual ends when the next ping would pass the stop time: row' NOROW "$(row)"
 
-reset; "$BIN" off "$S"; out=$(arm_real "$UNSAFE_MSG")
+reset; switch off "$S"; out=$(arm_real "$UNSAFE_MSG")
 expect 'off arms nothing on an unsafe turn: output' "" "$out"
 expect 'off arms nothing on an unsafe turn: row' "off	0	0	0	-	-" "$(row)"
 out=$(arm_ping)
 expect 'off arms nothing on a ping turn' "" "$out"
 
-reset; "$BIN" off "$S"; before=$(row); busy
+reset; switch off "$S"; before=$(row); busy
 expect 'busy leaves an off row alone' "$before" "$(row)"
 
-reset; arm_auto; "$BIN" auto "$S"; expect 'auto removes the row' NOROW "$(row)"
+reset; arm_auto; switch auto "$S"; expect 'auto removes the row' NOROW "$(row)"
 out=$(arm_real "$UNSAFE_MSG")
 expect_match 'auto removes the row, then an unsafe turn arms' '^3000 ' "$out"
 
@@ -154,11 +155,11 @@ expect 'segment armed' "♥ auto →$(date -r $((NOW + 3000)) +%H:%M) ≤$(date 
 expect 'segment armed: literal clock' '♥ auto →23:03 ≤01:13' "$("$BIN" segment "$S")"
 busy
 expect 'segment during a turn' '♥ auto ≤01:13' "$("$BIN" segment "$S")"
-"$BIN" on "$S" 2h
+switch on "$S" 2h
 expect_match 'segment manual' '^♥ manual ≤00:13$' "$("$BIN" segment "$S")"
 arm_real "$SAFE_MSG" >/dev/null
 expect_match 'segment manual armed says manual' '^♥ manual →' "$("$BIN" segment "$S")"
-"$BIN" off "$S"
+switch off "$S"
 expect 'segment off' '♡ off' "$("$BIN" segment "$S")"
 
 reset; arm_auto; at $((NOW + 100))
@@ -171,13 +172,13 @@ reset; arm_auto; age_file "$S" 86401; "$BIN" list >/dev/null
 expect 'list prunes a row not written for 24 hours' NOROW "$(row)"
 reset; arm_auto; age_file "$S" 86000; "$BIN" list >/dev/null
 expect 'list keeps a row written within 24 hours' auto "$(field 1)"
-reset; "$BIN" off "$S"; age_file "$S" $((86400 * 29)); "$BIN" list >/dev/null
+reset; switch off "$S"; age_file "$S" $((86400 * 29)); "$BIN" list >/dev/null
 expect 'list keeps an off row for 30 days' off "$(field 1)"
 age_file "$S" $((86400 * 31)); "$BIN" list >/dev/null
 expect 'list prunes an off row after 30 days' NOROW "$(row)"
 
 mkdir -p "$OUTSIDE/in/keep"; KEEPALIVE_DIR="$OUTSIDE/in/keep"   # '../x' would land in $OUTSIDE/in
-"$BIN" on '../x' 2>/dev/null; rc=$?
+switch on '../x' 2>/dev/null; rc=$?
 expect 'a session id with a slash is refused: on exit' 1 $rc
 expect 'a session id with a slash is refused: on created no file' "keep" "$(ls -A "$OUTSIDE/in")"
 out=$(stop_json '../x' false "$UNSAFE_MSG" | "$BIN" arm 2>/dev/null); rc=$?
@@ -185,9 +186,16 @@ expect 'a session id with a slash is refused: arm silent' "" "$out"
 expect 'a session id with a slash is refused: arm exit' 1 $rc
 expect 'a session id with a slash is refused: arm created no file' "keep" "$(ls -A "$OUTSIDE/in")"
 for bad in '' 'a b' 'a/b'; do
-  "$BIN" off "$bad" 2>/dev/null
+  switch off "$bad" 2>/dev/null
   expect "a bad session id is refused: [$bad]" "keep" "$(ls -A "$OUTSIDE/in")"
 done
 expect 'a bad session id is refused: folder stays empty' "" "$(ls -A "$OUTSIDE/in/keep")"
+
+# ---- what the switch commands say ----
+reset
+expect 'on says until when' 'keepalive: on until 00:13, pings start when this turn ends' "$("$BIN" on "$S")"
+expect 'off says off' 'keepalive: off for this session' "$("$BIN" off "$S")"
+expect 'auto says the line decides' 'keepalive: the safe-stop line decides again' "$("$BIN" auto "$S")"
+expect 'a refused on says nothing on stdout' '' "$("$BIN" on "$S" 9h 2>/dev/null)"
 
 exit "$FAILS"

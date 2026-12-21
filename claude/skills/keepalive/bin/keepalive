@@ -84,15 +84,20 @@ cmd_on() {
   if [ $# -ge 2 ]; then secs=$(seconds_of "$2") || die "cannot use duration '$2': use 90m or 2h, at most 8h"; fi
   read_row "$id" || R_CWD=-
   write_row "$id" manual "$(($(now) + secs))" 0 0 - "$R_CWD"
+  echo "keepalive: on until $(clock "$(($(now) + secs))"), pings start when this turn ends"
 }
 
 cmd_off() {
   local id="${1:-}"; check_id "$id"
   read_row "$id" || R_CWD=-
   write_row "$id" off 0 0 0 - "$R_CWD"
+  echo "keepalive: off for this session"
 }
 
-cmd_auto() { check_id "${1:-}"; remove_row "$1"; }
+cmd_auto() {
+  check_id "${1:-}"; remove_row "$1"
+  echo "keepalive: the safe-stop line decides again"
+}
 
 cmd_list() {
   local f id t; t=$(now)
