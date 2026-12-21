@@ -25,6 +25,12 @@ Five Sonnet writers then copied payload files into a Google Sheet by hand: 9 of 
 out wrong (a null-padded array sent one row short on three tabs, one typo), every one caught by the
 lead's re-read of the sheet. Two writers reported the slip themselves. A copy step has no gate of its
 own, so the re-read is the gate; send sparse cells as explicit small ranges, never a padded array.
+Run 2026-12-21 (keepalive CLI, one Sonnet 5.5 unit: 183 lines and its test file, 67k tokens): the
+unit reads hook JSON, a wire format, and the brief carried two recorded Stop inputs as the fixture.
+The gate was green at the first report, the lead's read of the diff found no behaviour to fix and one
+comment that told the run's story, and the report listed four spec gaps unasked. The brief asked for
+two mutation runs and each turned rows red. One unit with a recorded fixture: a row, not yet a repeat
+of the mock gate.
 
 ## Watch: Haiku 5.5 (the `haiku` alias since Claude Code 2.1.293, 2026-10)
 
