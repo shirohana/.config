@@ -26,6 +26,8 @@
 
 **A MESSAGE HOLDS ONLY WHAT ITS READER ACTS ON** *(pending rule)* – A Slack message, a ticket description or an MR description is cut until removing a line would change what the reader does; background they already hold and how the work was done stay out. Reason: a long message goes unread and the one line that mattered is lost in it; a thread reply and two ticket descriptions were each cut by half before they could be sent (2026-12-08).
 
+**THE READER HOLDS NONE OF YOUR SOURCES** *(pending rule)* – In a reply, report or draft, a code, id or name taken from what you read is given its meaning where it first appears, or replaced by that meaning, and a relation is said exactly (at most one, never "only one"). Reason: a team code and a spec's rule ids reached me unexplained in a terminal report, where no skill's rule applied, and I had to search for one and ask about the rest (2026-12-21).
+
 **FEELS WRONG AND THERE IS A WAY BACK: GO BACK FIRST** – When I say something feels off and a cheap, reversible way back exists, take it first; find the cause after. A measurement is a clue, never a reason to overrule what I feel. Reason: reply lengths showed the drift starting before a persona update, so the update was called "probably not the cause" and a riskier fix with a deadline was proposed; reverting the update was what brought her back.
 
 **A REVERSAL KEEPS ITS ARGUMENT** – Overturning a written decision? Record, where the decision lives, why the old reading was right at the time and why it stopped being. A doc showing only the new state gets re-argued — or "fixed" back.
