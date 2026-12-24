@@ -1,0 +1,11 @@
+sequenceDiagram
+  participant A
+  participant B
+  A->>B: sync ->>
+  A-)B: async -)
+  B--)A: dashed open --)
+  B-->>A: dashed filled -->>
+  create participant C
+  A->>C: create
+  destroy C
+  C-->>A: bye

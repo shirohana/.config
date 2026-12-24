@@ -1,0 +1,14 @@
+stateDiagram-v2
+  direction LR
+  [*] --> Idle
+  Idle --> Active: trigger [guard] / effect
+  Active --> Active: self
+  state check <<choice>>
+  Active --> check: done
+  check --> Idle: [ok]
+  check --> Failed: [not ok]
+  Failed --> [*]
+  state Active {
+    [*] --> Sub1
+    Sub1 --> Sub2
+  }

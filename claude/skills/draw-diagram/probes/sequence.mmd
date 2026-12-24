@@ -1,0 +1,26 @@
+sequenceDiagram
+  participant A
+  participant B
+  A->>B: ->> 
+  B-->>A: -->>
+  A-)B: -)
+  B--)A: --)
+  A->B: ->
+  B-->A: -->
+  A-xB: -x
+  B--xA: --x
+  A->>+B: call (+)
+  B->>+B: self call (+)
+  B-->>-B: self reply (-)
+  B-->>-A: reply (-)
+  loop every request
+    A->>B: in loop
+  end
+  alt has cookie
+    A->>B: pass
+  else no cookie
+    A->>B: refuse
+  end
+  opt only sometimes
+    A->>B: maybe
+  end
