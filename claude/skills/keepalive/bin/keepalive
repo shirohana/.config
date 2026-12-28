@@ -27,7 +27,7 @@ MANUAL_MAX=28800
 LATE_GRACE=480
 PRUNE_AFTER=86400
 PRUNE_OFF_AFTER=2592000
-VERDICT="$(cd "$(dirname "$0")/../../save/bin" && pwd)/safe-stop-verdict"
+VERDICT="$(cd "$(dirname "$(readlink -f "$0")")/../../save/bin" && pwd)/safe-stop-verdict"
 TAB=$(printf '\t')
 
 die() { printf 'keepalive: %s\n' "$*" >&2; exit 1; }

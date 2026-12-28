@@ -67,8 +67,9 @@ point here.
 2. Create every link in the Symlinks table with `ln -s <repo path> <live path>`.
 3. Clone claude-private and link each of its skills and its `english/` directory into
    `~/.claude`.
-4. Link `~/.claude/skills/save/bin/saves` to `/usr/local/bin/saves` so the `saves` command
-   works.
+4. Link `~/.claude/skills/save/bin/saves` to `/usr/local/bin/saves`, and
+   `~/.claude/skills/keepalive/bin/keepalive` to `/usr/local/bin/keepalive`, so the `saves` and
+   `keepalive` commands work.
 5. Where `~/.claude/settings.json` is its own file and not a link, copy the `hooks` entries of
    `claude/settings.json` into it. A skill with hooks says what its entries do in its
    `hooks/README.md`.

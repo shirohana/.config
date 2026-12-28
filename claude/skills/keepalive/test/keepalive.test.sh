@@ -198,4 +198,11 @@ expect 'off says off' 'keepalive: off for this session' "$("$BIN" off "$S")"
 expect 'auto says the line decides' 'keepalive: the safe-stop line decides again' "$("$BIN" auto "$S")"
 expect 'a refused on says nothing on stdout' '' "$("$BIN" on "$S" 9h 2>/dev/null)"
 
+# ---- run through a link, as /usr/local/bin/keepalive is ----
+reset
+ln -s "$BIN" "$OUTSIDE/keepalive"
+expect 'through a link: list prints no error' '' "$("$OUTSIDE/keepalive" list 2>&1)"
+stop_json "$S" false "$UNSAFE_MSG" | "$OUTSIDE/keepalive" arm >/dev/null 2>&1
+expect 'through a link: an unsafe turn is armed' auto "$(field 1)"
+
 exit "$FAILS"
