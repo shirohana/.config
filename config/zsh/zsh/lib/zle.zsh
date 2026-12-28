@@ -1,5 +1,8 @@
 bindkey -e
 
+# Delete key: the emacs keymap leaves it unbound, and zsh then types its trailing `~`
+bindkey '^[[3~' delete-char
+
 autoload -U edit-command-line
 zle -N edit-command-line
 bindkey '\C-x\C-e' edit-command-line
