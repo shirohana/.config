@@ -51,6 +51,7 @@ A pending rule is a candidate. An agent proposed it in the middle of other work,
 ## Changing a rule
 
 - **One change, one commit**, so any of them can be undone alone.
+- **A wrong default is rewritten, never patched.** *(pending rule)* When a rule took the wrong case as the normal one, rewrite it from the right case; an exception added beside the old wording leaves the old case as the norm.
 - **A move copies first, deletes second**: the new place in one commit, the removal in the next.
 - **A reversal keeps its argument**: where the rule is, say why the old reading was right then and why it stopped being.
 - **Fix what points at it.** Grep for the rule's name in the other rule files and in project memory, and update each pointer.
